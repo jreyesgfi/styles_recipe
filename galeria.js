@@ -54,7 +54,7 @@
   });
   const eu=new Set(geo.europe);
   const total=ordered.reduce((n,[,r])=>n+r.examples.length,0);
-  detail.innerHTML='<div class="detail-top"><div><div class="style-date">'+esc(style.dates)+'</div><h1>'+esc(style.name)+'</h1><p class="keywords">'+esc(style.keywords)+'</p><p class="style-intro">'+esc(style.idea)+'</p><p class="map-instruction">'+total+' obras · '+ordered.length+' países y territorios</p></div><div class="map-host map-large" id="detail-map">'+mapMarkup(style,true)+'</div></div>'+
+  detail.innerHTML='<div class="detail-top"><div><div class="style-date">'+esc(style.dates)+'</div><h1>'+esc(style.name)+'</h1><p class="keywords">'+esc(style.keywords)+'</p><p class="style-intro">'+esc(style.definition||style.idea)+'</p>'+(style.features?.length?'<ul class="definition-features">'+style.features.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>':'')+'<p class="map-instruction">'+total+' obras · '+ordered.length+' países y territorios</p></div><div class="map-host map-large" id="detail-map">'+mapMarkup(style,true)+'</div></div>'+
   '<section class="search-area" aria-labelledby="sample-title"><h2 id="sample-title">Galería de obras</h2><div class="search-row"><input type="search" id="example-search" aria-label="Buscar edificio, ciudad o país" placeholder="Busca un edificio, una ciudad o un país…" autocomplete="off"><button type="button" id="clear-search">Limpiar</button></div><p class="search-feedback" id="search-feedback" role="status"></p><nav class="country-jumps" id="country-jumps" aria-label="Países con ejemplos"></nav></section>'+
   '<div class="gallery-grid" id="country-results" aria-label="Galería fotográfica"></div><p class="detail-footnote">Fotografías de las obras enlazadas; toca una tarjeta para ampliar y consultar su procedencia y licencia. Las fotografías se muestran recortadas en la galería. Selección didáctica no exhaustiva. Las fronteras del mapa son las actuales y se usan únicamente para localizar las obras; los estilos históricos pueden atravesarlas y algunos edificios tienen fases o lenguajes mixtos. Se priorizan las obras reconocibles; en España se amplía la muestra. Cartografía: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (dominio público). Consulta contextual: <a href="https://whc.unesco.org/en/list/" target="_blank" rel="noopener">UNESCO</a>, <a href="https://www.riba.org/explore/riba-collections/architectural-styles/" target="_blank" rel="noopener">RIBA</a> y <a href="https://smarthistory.org/" target="_blank" rel="noopener">Smarthistory</a>. <a href="index.html#'+style.id+'">Volver a la ficha visual.</a></p>';
   const input=document.getElementById("example-search"),clear=document.getElementById("clear-search"),results=document.getElementById("country-results"),feedback=document.getElementById("search-feedback"),jumps=document.getElementById("country-jumps"),map=document.getElementById("detail-map");
@@ -99,14 +99,51 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   dialog.addEventListener('close',()=>{document.body.classList.remove('viewer-open');if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true})});
   dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();showWork(currentWork-1)}if(e.key==='ArrowRight'){e.preventDefault();showWork(currentWork+1)}});
+  function ratioOf(photo){
+    if(photo?.ratio) return photo.ratio;
+    try{
+      if(!photo?.src?.startsWith("data:image/webp;base64,"))return 1.25;
+      const b=atob(photo.src.split(",",2)[1].slice(0,56)), u=i=>b.charCodeAt(i);
+      if(b.slice(12,16)==="VP8 "&&u(23)===157&&u(24)===1&&u(25)===42){
+        return ((u(26)|u(27)<<8)&16383)/((u(28)|u(29)<<8)&16383);
+      }
+      if(b.slice(12,16)==="VP8X")return (1+u(24)+(u(25)<<8)+(u(26)<<16))/(1+u(27)+(u(28)<<8)+(u(29)<<16));
+      if(b.slice(12,16)==="VP8L"){const bits=u(21)|(u(22)<<8)|(u(23)<<16)|(u(24)<<24);return (1+(bits&16383))/(1+((bits>>>14)&16383));}
+    }catch{}
+    return 1.25;
+  }
+  let layoutColumns=0;
+  function layoutRows(force=false){
+    const w=results.clientWidth, columns=w>=945?4:w>=630?3:w>=305?2:1;
+    if(!force&&columns===layoutColumns)return;
+    layoutColumns=columns;
+    const cards=[...results.querySelectorAll(".gallery-work")], notice=[...results.querySelectorAll(".empty-country")];
+    const rows=Math.ceil(cards.length/columns);
+    const small=rows?Math.floor(cards.length/rows):0, extra=rows?cards.length%rows:0;
+    const fragment=document.createDocumentFragment();
+    for(const n of notice)fragment.append(n);
+    let at=0;
+    for(let i=0;i<rows;i++){
+      const row=document.createElement("div");row.className="gallery-row";
+      const size=small+(i<extra?1:0);
+      for(let j=0;j<size;j++){
+        const card=cards[at++], ratio=Number(card.dataset.ratio)||1.25;
+        const weight=columns<=2?Math.max(.92,Math.min(1.38,ratio)):Math.max(.78,Math.min(1.65,ratio));
+        card.style.setProperty("--tile-weight",weight.toFixed(3));row.append(card);
+      }
+      fragment.append(row);
+    }
+    results.replaceChildren(fragment);
+  }
   function section(code,record,items){
     const country=geo.names[code];
-    const head='<div class="gallery-country'+(code===activeCountry?' is-selected':'')+'" id="pais-'+code+'" data-level="'+record.level+'" tabindex="-1"><span class="country-count">'+items.length+' '+(items.length===1?'obra':'obras')+'</span><h3>'+esc(country)+'</h3><span class="country-accent" aria-hidden="true"></span></div>';
-    return head+items.map(e=>{
+    return items.map((e,i)=>{
       const key=style.id+'-'+code+'-'+record.examples.indexOf(e);
       const photo=photos[key];
       const index=visibleWorks.push({e,code,photo,key})-1;
-      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
+      const countryTag=i===0?'<span class="country-tag" aria-hidden="true"><i data-level="'+record.level+'"></i>'+esc(country)+'<small>'+items.length+'</small></span>':'';
+      const target=i===0?' id="pais-'+code+'"':'';
+      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+(i===0&&code===activeCountry?' is-country-selected':'')+'"'+target+' data-ratio="'+ratioOf(photo)+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+countryTag+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
     }).join('');
   }
   results.addEventListener('click',event=>{const btn=event.target.closest('[data-work]');if(btn)openWork(Number(btn.dataset.work),btn)});
@@ -132,6 +169,7 @@
     if(outsideList.length){for(const e of outsideList)html+=section(e.code,e.record,e.items)}
     if(!list.length && !html)html='<div class="empty-country"><h3>No hay coincidencias</h3><p>Prueba con el nombre del edificio, una ciudad o un país.</p></div>';
     results.innerHTML=html;
+    layoutRows(true);
     const n=list.reduce((s,e)=>s+e.items.length,0);
     feedback.textContent=n+' '+(n===1?'ejemplo':'ejemplos')+' · '+list.length+' '+(list.length===1?'país o territorio':'países o territorios');
     jumps.innerHTML=list.map(e=>'<a href="#pais-'+e.code+'" data-jump="'+e.code+'">'+esc(geo.names[e.code])+'</a>').join("");
@@ -168,6 +206,8 @@
   clear.addEventListener("click",()=>{input.value="";activeCountry=null;temporary=null;render();history.replaceState(null,"",location.pathname+location.search);input.focus()});
   window.addEventListener("hashchange",()=>{const match=location.hash.match(/^#pais-([A-Z]{2})$/);if(match)goCountry(match[1],{update:false})});
   render();
+  if(window.ResizeObserver)new ResizeObserver(()=>layoutRows()).observe(results);
+  else window.addEventListener("resize",()=>layoutRows());
   const initial=location.hash.match(/^#pais-([A-Z]{2})$/);
   if(initial)requestAnimationFrame(()=>goCountry(initial[1],{update:false}));
 })();

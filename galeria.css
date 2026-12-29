@@ -64,3 +64,32 @@
 @media(max-width:950px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:660px){.detail-view .detail-top{grid-template-columns:1fr;gap:17px;padding:22px 0 19px}.detail-view .map-large{justify-self:stretch}.detail-view .detail-top h1{font-size:44px}.detail-view .detail-page{padding-inline:13px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.gallery-country,.gallery-work{aspect-ratio:.96}.gallery-country h3{font-size:clamp(21px,5.9vw,34px)}.work-caption{padding:10px}.work-caption b{font-size:12px}.work-caption span{font-size:10px}.work-expand{opacity:.9;top:6px;right:6px;width:23px;height:23px}.work-expand svg{width:12px;height:12px}.viewer-caption{align-items:flex-start;flex-direction:column;gap:13px;padding:15px}.viewer-source{text-align:left;max-width:100%}.viewer-stage{padding:0 30px}.viewer-nav{width:30px;font-size:38px}.viewer-nav.prev{left:0}.viewer-nav.next{right:0}#viewer-media{height:min(55dvh,550px)}}
 @media(prefers-reduced-motion:reduce){.gallery-work img,.work-expand{transition:none}}
+
+/* Fourth edition — flush photo rows, country labels on the first photograph. */
+.detail-view main,.detail-view .topnav{max-width:1220px}
+.detail-view .detail-page{--gallery-gutter:clamp(18px,4.2vw,52px);padding-inline:var(--gallery-gutter)}
+.detail-view .detail-top .style-intro{font-size:clamp(14px,1.34vw,17px);line-height:1.55;margin-top:12px}
+.definition-features{margin:12px 0 13px;padding-left:17px;font-size:12px;line-height:1.4;color:var(--muted)}
+.definition-features li{margin:4px 0}
+.definition-features li::marker{color:var(--accent)}
+.gallery-grid{--tile-height:clamp(165px,23vw,272px);display:flex;flex-direction:column;gap:2px;margin:4px calc(-1 * var(--gallery-gutter)) 22px;align-items:stretch}
+.gallery-row{display:flex;width:100%;height:var(--tile-height);gap:2px;min-width:0}
+.gallery-work{flex:var(--tile-weight,1) 1 0;min-width:0;height:100%;aspect-ratio:auto;scroll-margin-top:58px}
+.gallery-work img{object-position:center 42%}
+.gallery-work.is-country-selected{outline:2px solid #fff;outline-offset:-4px}
+.country-tag{position:absolute;z-index:3;left:0;top:0;display:flex;align-items:center;gap:7px;max-width:calc(100% - 33px);background:#faf9f5;color:#172a2c;padding:8px 10px 8px 9px;font-size:12px;line-height:1.15;font-weight:700;box-shadow:0 1px 5px #00000014}
+.country-tag small{font-size:10px;font-weight:400;color:#69736c}
+.country-tag i{width:7px;height:7px;flex:none;background:var(--map-some)}
+.country-tag i[data-level="2"]{background:var(--map-strong)}
+.gallery-work .work-caption{padding:12px 12px 11px}
+.gallery-work .work-caption b{font-size:clamp(12px,1.24vw,16px)}
+.gallery-grid .empty-country{margin:8px var(--gallery-gutter)}
+@media(max-width:660px){
+  .detail-view .detail-page{--gallery-gutter:13px;padding-inline:var(--gallery-gutter)}
+  .gallery-row{gap:2px}
+  .gallery-grid{--tile-height:clamp(165px,41vw,225px)}
+  .country-tag{font-size:10px;padding:6px;gap:4px}
+  .country-tag small{font-size:9px}
+  .gallery-work .work-caption{padding:9px 8px}
+  .gallery-work .work-caption b{font-size:12px}
+}

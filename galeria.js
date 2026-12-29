@@ -114,7 +114,7 @@
   }
   let layoutColumns=0;
   function layoutRows(force=false){
-    const w=results.clientWidth, columns=w>=945?4:w>=630?3:w>=305?2:1;
+    const w=results.clientWidth, columns=w>=1780?5:w>=945?4:w>=630?3:w>=305?2:1;
     if(!force&&columns===layoutColumns)return;
     layoutColumns=columns;
     const cards=[...results.querySelectorAll(".gallery-work")], notice=[...results.querySelectorAll(".empty-country")];
@@ -129,7 +129,17 @@
       for(let j=0;j<size;j++){
         const card=cards[at++], ratio=Number(card.dataset.ratio)||1.25;
         const weight=columns<=2?Math.max(.92,Math.min(1.38,ratio)):Math.max(.78,Math.min(1.65,ratio));
-        card.style.setProperty("--tile-weight",weight.toFixed(3));row.append(card);
+        const slot=document.createElement("div");slot.className="gallery-slot";
+        slot.style.setProperty("--tile-weight",weight.toFixed(3));
+        const band=document.createElement("div");band.className="country-band";
+        if(card.dataset.countryName){
+          const label=document.createElement("div");label.className="country-label";label.dataset.level=card.dataset.countryLevel;
+          const name=document.createElement("span");name.className="country-label-name";name.textContent=card.dataset.countryName;
+          const count=document.createElement("span");count.className="country-label-count";
+          count.textContent=card.dataset.countryCount+(Number(card.dataset.countryCount)===1?" ejemplo":" ejemplos");
+          label.append(name,count);band.append(label);
+        }
+        slot.append(band,card);row.append(slot);
       }
       fragment.append(row);
     }
@@ -141,9 +151,9 @@
       const key=style.id+'-'+code+'-'+record.examples.indexOf(e);
       const photo=photos[key];
       const index=visibleWorks.push({e,code,photo,key})-1;
-      const countryTag=i===0?'<span class="country-tag" aria-hidden="true"><i data-level="'+record.level+'"></i>'+esc(country)+'<small>'+items.length+'</small></span>':'';
+      const countryTag=i===0?' data-country-name="'+esc(country)+'" data-country-level="'+record.level+'" data-country-count="'+items.length+'"':'';
       const target=i===0?' id="pais-'+code+'"':'';
-      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+(i===0&&code===activeCountry?' is-country-selected':'')+'"'+target+' data-ratio="'+ratioOf(photo)+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+countryTag+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
+      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+(i===0&&code===activeCountry?' is-country-selected':'')+'"'+target+countryTag+' data-ratio="'+ratioOf(photo)+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
     }).join('');
   }
   results.addEventListener('click',event=>{const btn=event.target.closest('[data-work]');if(btn)openWork(Number(btn.dataset.work),btn)});

@@ -93,3 +93,49 @@
   .gallery-work .work-caption{padding:9px 8px}
   .gallery-work .work-caption b{font-size:12px}
 }
+
+/* Fifth edition — edge-to-edge gallery, identification in the inter-row space. */
+@media screen{
+  .detail-view{background:var(--paper)}
+  .detail-view main,.detail-view .topnav,.detail-view .detail-page{width:100%;max-width:none}
+  .detail-view .topnav{padding-inline:max(15px,calc((100% - 1120px)/2))}
+  .detail-view .detail-page{--gallery-gutter:clamp(18px,4.2vw,52px);padding-inline:0;margin-inline:0}
+  .detail-view .detail-page>header,.detail-view .detail-page>footer,
+  .detail-view .detail-top,.detail-view .search-area,.detail-view .detail-footnote{
+    width:min(calc(100% - 2 * var(--gallery-gutter)),1120px);margin-inline:auto
+  }
+  .gallery-grid{
+    --country-band:44px;
+    --tile-height:clamp(175px,23vw,320px);
+    margin:4px 0 24px;gap:0;align-items:stretch;width:100%
+  }
+  .gallery-row{gap:0;height:auto;align-items:stretch}
+  .gallery-slot{display:flex;flex-direction:column;flex:var(--tile-weight,1) 1 0;min-width:0}
+  .country-band{height:var(--country-band);flex:none;position:relative;display:flex;align-items:flex-end;min-width:0}
+  .country-label{
+    --presence-line:var(--map-some);
+    border-left:3px solid var(--presence-line);
+    color:var(--ink);height:34px;
+    display:flex;align-items:center;gap:7px;
+    padding:0 6px 5px 10px;max-width:100%;
+  }
+  .country-label[data-level="2"]{--presence-line:var(--map-strong)}
+  .country-label[data-level="0"]{--presence-line:var(--map-none)}
+  .country-label-name{font:400 clamp(15px,1.4vw,20px)/1.08 var(--display);overflow-wrap:anywhere;min-width:0}
+  .country-label-count{font:400 10px/1.05 var(--sans);color:var(--muted);white-space:nowrap;flex:none}
+  .gallery-work{flex:none;width:100%;height:var(--tile-height);min-width:0;scroll-margin-top:calc(58px + var(--country-band))}
+  .gallery-work.is-country-selected{outline:2px solid #fff;outline-offset:-3px}
+  .gallery-grid .empty-country{margin:8px var(--gallery-gutter)}
+  @media(max-width:950px){
+    .country-label{height:39px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:1px 5px 3px 8px}
+    .country-label-name{font-size:clamp(13px,2.1vw,18px)}
+    .country-label-count{font-size:10px}
+  }
+  @media(max-width:660px){
+    .detail-view .detail-page{--gallery-gutter:18px}
+    .gallery-grid{--country-band:48px;--tile-height:clamp(170px,42vw,230px)}
+    .country-label{height:41px;border-left-width:3px}
+    .country-label-name{font-size:14px}
+    .country-label-count{font-size:9px}
+  }
+}

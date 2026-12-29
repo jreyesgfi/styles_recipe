@@ -208,3 +208,36 @@ main,.topnav{max-width:1000px}
     body:not(.detail-view) .recognition .map-host[data-mode="mini"] .atlas-map {height:auto;}
   }
 }
+
+/* Fifth edition — images reach the viewport itself, not just the centred paper. */
+@media screen{
+  body:not(.detail-view){background:var(--paper)}
+  body:not(.detail-view) main,body:not(.detail-view) .topnav{width:100%;max-width:none}
+  body:not(.detail-view) .topnav{padding-inline:max(15px,calc((100% - 912px)/2))}
+  body:not(.detail-view) .page{max-width:1000px;margin-inline:auto}
+  body:not(.detail-view) .page:has(>article.style){max-width:none;padding-inline:0;--text-gutter:44px}
+  body:not(.detail-view) .page:has(>article.style)>header,
+  body:not(.detail-view) .page:has(>article.style)>footer,
+  body:not(.detail-view) .page:has(>article.style)>.pagehead,
+  body:not(.detail-view) .stylehead,
+  body:not(.detail-view) .recognition,
+  body:not(.detail-view) .real figcaption{
+    width:min(calc(100% - 2 * var(--text-gutter)),912px);margin-inline:auto
+  }
+  body:not(.detail-view) .real>img,body:not(.detail-view) .real>.fallback{
+    width:100%;margin-inline:0;max-height:760px;aspect-ratio:1.88
+  }
+  body:not(.detail-view) .detail-strip{width:100%;margin-inline:0;gap:0}
+  body:not(.detail-view) .detail-mini svg{max-height:280px}
+  body:not(.detail-view) .detail-mini figcaption,
+  body:not(.detail-view) .detail-mini:first-child figcaption,
+  body:not(.detail-view) .detail-mini:last-child figcaption{padding:5px clamp(8px,2vw,26px) 0}
+  @media(max-width:720px){
+    body:not(.detail-view) .page:has(>article.style){--text-gutter:18px}
+    body:not(.detail-view) .real>img,body:not(.detail-view) .real>.fallback{aspect-ratio:4/3}
+    body:not(.detail-view) .detail-mini svg{aspect-ratio:3/2}
+    body:not(.detail-view) .detail-mini figcaption,
+    body:not(.detail-view) .detail-mini:first-child figcaption,
+    body:not(.detail-view) .detail-mini:last-child figcaption{padding:3px 6px 0}
+  }
+}

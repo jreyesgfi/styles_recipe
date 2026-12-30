@@ -81,11 +81,11 @@ body:not(.detail-view) main .style .recognition .presence{margin-top:28px;paddin
 .presence>.trazo{height:auto;stroke-width:1.55}
 .presence>.crest.visible{width:min(43%,190px);right:-4%;top:-9%;opacity:.11}
 .presence>.edge.visible{width:min(45%,202px);left:-9%;bottom:21%;opacity:.13;mask-image:linear-gradient(90deg,#000 22%,transparent 99%)}
-.presence>.frieze.visible{width:min(51%,240px);right:-6%;bottom:-56px;opacity:.155;mask-image:linear-gradient(0deg,#000 26%,transparent 73%),linear-gradient(90deg,transparent,#000 45%,#000 85%,transparent);mask-composite:intersect}
+.presence>.frieze.visible{width:min(42%,166px);right:-6%;bottom:-56px;opacity:.155;mask-image:linear-gradient(0deg,#000 40%,transparent 98%),linear-gradient(90deg,transparent,#000 45%,#000 85%,transparent);mask-composite:intersect}
 @media(max-width:720px){
 .presence>.trazo{stroke-width:1.9}
 .presence>.crest.visible{top:-5%}
 .presence>.edge.visible{left:-5%;bottom:25%}
-.presence>.frieze.visible{right:-5%;bottom:-50px}
+.presence>.frieze.visible{right:-5%;bottom:-54px}
 }
 }

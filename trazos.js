@@ -21,6 +21,40 @@
  postmodern:'M8 123L113 36V72H219V36L324 123H8 M8 138H324 M47 138V286 M78 138V286 M254 138V286 M285 138V286 M136 286V204A30 30 0 0 1 196 204V286',
  deconstruct:'M4 197L107 38L264 11L349 205L156 275Z M107 38L156 275L264 11 M4 197L208 159L349 205 M107 38L208 159'
  };
+ // Architectural studies, drawn in order around the map and gallery entrance.
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const polar=(i,n,r)=>[100+r*Math.sin(2*Math.PI*i/n),70-r*Math.cos(2*Math.PI*i/n)].join(' ');
+ const ring=r=>'M'+(100-r)+' 70a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0';
+ const rose=n=>ring(65)+ring(13)+repeat(n,i=>'M'+polar(i-.5,n,13)+'Q'+polar(i-.8,n,55)+' '+polar(i,n,61)+'Q'+polar(i+.8,n,55)+' '+polar(i+.5,n,13));
+ const star=(n,r)=>'M'+repeat(2*n,i=>polar(i,2*n,i%2?r:66)+' ')+'Z';
+ const arcades=(n,h)=>repeat(n,i=>'M'+(4+i*192/n)+' 134V'+h+'a'+96/n+' '+96/n+' 0 0 1 '+192/n+' 0V134');
+ const grid=(n,m)=>repeat(n+1,i=>'M'+(8+184*i/n)+' 12V128')+repeat(m+1,i=>'M8 '+(12+116*i/m)+'H192');
+ const fan=n=>repeat(n,i=>'M100 138L'+(100+130*Math.sin((i/(n-1)-.5)*1.62))+' '+(138-130*Math.cos((i/(n-1)-.5)*1.62)));
+ const vine='M2 128C118 134 38 6 146 12C218 16 198 108 143 96C94 85 140 29 159 60';
+ const leaf='M0 132C80 135 116 52 190 6Q179 124 62 114M54 116Q62 28 190 6';
+ const pediment='M3 86L100 26L197 86ZM27 80L100 36L173 80ZM0 96H200M12 108H188';
+ const studies={
+  greek:[pediment,'M4 20H196M4 33H196M26 33C-16 65 51 98 57 59C59 38 28 42 36 58M174 33C216 65 149 98 143 59C141 38 172 42 164 58M52 72H148M60 72V140M140 72V140',repeat(3,i=>'M'+(64*i)+' 96h52V44h-40v38h26V58h-13')+'M0 32H200M0 108H200'],
+  roman:[arcades(3,62)+arcades(6,106),ring(64)+ring(21)+repeat(10,i=>'M'+polar(i,10,21)+'L'+polar(i,10,64)), 'M0 134A100 100 0 0 1 200 134M23 134A77 77 0 0 1 177 134M84 21H116L110 70H90Z'],
+  byzantine:[rose(8),arcades(5,98)+'M4 78Q100-64 196 78ZM100 7Q28 40 44 78M100 7Q172 40 156 78',star(8,46)+ring(26)],
+  andalusi:[star(8,35)+star(8,50),repeat(5,i=>'M'+(40*i)+' 78a20 23 0 0 1 40 0')+'M0 44H200M0 112H200',star(12,40)+star(6,23)],
+  romanesque:[arcades(2,80)+ring(19).replace('81 70','81 23'),rose(6),'M4 22H196V36H4ZM22 36Q32 95 64 97H136Q168 95 178 36M54 106H146M65 106V140M135 106V140'],
+  gothic:[rose(12),'M5 135Q10 70 100 4Q190 70 195 135M5 135Q100 30 195 135M100 4V140',repeat(3,i=>'M'+(10+i*60)+' 132V80q0-34 30-58q30 24 30 58v52')],
+  renaissance:[ring(63)+grid(2,2),'M8 113Q15 34 100 22Q185 34 192 113ZM100 22Q53 44 51 113M100 22Q147 44 149 113M88 22V5H112V22M0 124H200',arcades(3,86)+'M0 39H200M0 29H200'],
+  baroque:[vine,'M0 105Q28 18 82 56V78Q44 48 20 105M200 105Q172 18 118 56V78Q156 48 180 105M100 4V128',fan(9)+'M0 66Q100-40 200 66'],
+  rococo:[leaf,vine+'M0 112Q62 112 72 46',fan(7)+'M8 46Q15 10 50 18Q100-14 150 18Q185 10 192 46'],
+  neoclassic:[ring(63)+star(10,26),arcades(1,111)+'M4 111H196M20 111V60M180 111V60M100 15V111','M55 0V84H145V0M41 84H159V95H41ZM34 95Q12 104 34 113H166Q188 104 166 95ZM16 124H184'],
+  historic:[rose(10),pediment+'M78 80L100 54L122 80',arcades(4,77)+'M4 53V28H22V10H45V28H70V10H92V28H114V10H137V28H162V10H182V28H196V53'],
+  industrial:[grid(3,2)+'M8 128L100 12L192 128',ring(62)+ring(20)+star(12,50),'M0 125V72L66 20V72L132 20V72L198 20V125ZM0 85H198'],
+  nouveau:[leaf+'M92 91Q144 92 167 68',vine+'M92 54Q46 48 44 8Q98 25 92 54','M0 115C133 132 118 8 198 14M2 125C137 141 134 23 200 26M94 97C109 21 54 62 37 4C24 63 77 48 94 97'],
+  deco:[fan(11),repeat(4,i=>'M5 '+(56+i*21)+'l95-50l95 50'),star(8,28)+star(8,18)],
+  modern:[grid(5,1),'M0 114H200M20 114V49H160V90H4M96 49V16H196V74H160M66 90V134M151 90V134',repeat(4,i=>'M0 '+(30+i*22)+'h195l-21 10H0')],
+  organic:[leaf+'M62 114Q131 83 190 6',repeat(4,i=>'M0 '+(80+i*16)+'c60-113 116 45 200-72'),'M2 98L94 55L198 87L98 129ZM2 81L94 38L198 70M2 64L94 21L198 53'],
+  brutalist:[grid(3,1)+'M8 12L34 36H166L192 12M34 36V104L8 128M166 36V104L192 128M34 104H166','M14 9H186L132 92V140M14 9L68 92V140M68 92H132M100 9V92',repeat(4,i=>'M'+(i*48)+' 125V26l33-20v99l-33 20')],
+  hightech:[ring(55)+ring(39)+grid(1,1),'M5 130V54Q5 14 45 14H200M25 130V54Q25 34 45 34H200M0 88H30M0 97H30M115 9V39M124 9V39',grid(3,1)+'M8 12L69 128L131 12L192 128'],
+  postmodern:[pediment+ring(11).replace('89 70','89 61'),grid(2,1)+ring(47),'M0 117H200M20 117V53H78V117M106 117V78A35 35 0 0 1 176 78V117M10 44L49 8L88 44Z'],
+  deconstruct:['M0 114L172 6L139 132L8 14L200 85','M8 82L78 11L193 34L100 134ZM78 11L100 134M8 82L193 34',repeat(5,i=>'M'+(i*41)+' 132L'+(25+i*41)+' 8L'+(i*41+60)+' 103')]
+ };
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const ns='http://www.w3.org/2000/svg';
  const records=new Map();
@@ -38,7 +72,7 @@
    // Relate the pen position to the viewport, including the final scrollable pixel.
    const center=b.top+b.height/2;
    const start=h*.98;
-   const end=Math.max(h*.31,center+scrollY-limit);
+   const end=Math.max(h*r.finish,center+scrollY-limit);
    let t=motion.matches||!limit||scrollY>=limit-1?1:clamp((start-center)/Math.max(1,start-end));
    if(t!==r.t)changes.push([r,t]);
   }
@@ -52,14 +86,14 @@
   }
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
- function draw(host,id,where,box='0 0 360 280'){
-  if(!host||!motifs[id]||host.querySelector(':scope > .trazo'))return;
+ function draw(host,id,where,box='0 0 360 280',drawing=motifs[id]){
+  if(!host||!motifs[id]||host.querySelector(':scope > .'+where))return;
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('class','trazo visible '+where);svg.setAttribute('aria-hidden','true');
   svg.setAttribute('viewBox',box);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-  const r={strokes:[],length:0,t:-1};
+  const r={finish:({crest:.42,edge:.51,frieze:.6})[where]||.31,strokes:[],length:0,t:-1};
   // Separate every pen lift. SVG otherwise restarts the dash on each subpath.
-  for(const d of motifs[id].split(/(?=M)/)){
+  for(const d of drawing.split(/(?=M)/)){
    const el=document.createElementNS(ns,'path');el.setAttribute('d',d);el.setAttribute('pathLength','1');
    el.style.strokeDashoffset=1;svg.append(el);
   }
@@ -74,6 +108,8 @@
   draw(a.querySelector('.stylehead'),a.id,'head-ink');
   draw(a.querySelector('.real figcaption'),a.id,'caption-ink','0 0 360 152');
   draw(a.querySelector('.recognition'),a.id,'side-ink');
+  const map=a.querySelector('.presence');
+  studies[a.id]?.forEach((d,i)=>draw(map,a.id,['crest','edge','frieze'][i],'0 0 200 140',d));
  }
  const target=document.getElementById('style-detail');
  if(target){

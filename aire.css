@@ -1,0 +1,54 @@
+@media screen{
+body main article.style{padding-block:clamp(48px,5.6vw,92px) clamp(56px,6.6vw,112px)}
+body main article.style .stylehead{gap:clamp(16px,1.8vw,28px);margin-bottom:clamp(32px,3.8vw,62px)}
+.style .keywords{margin-top:clamp(15px,1.6vw,24px);line-height:1.55}
+body:not(.detail-view) main .style .real figcaption{padding:18px 0 12px;row-gap:6px;line-height:1.5}
+.style .real figcaption b{font-size:clamp(16px,1.45vw,19px);line-height:1.3}
+.style .real figcaption span{font-size:12px}
+.style .real figcaption .source{font-size:11px}
+body:not(.detail-view) main .style .detail-strip{margin-top:clamp(16px,1.85vw,30px)}
+body:not(.detail-view) main article.style .detail-mini:nth-child(n) figcaption{padding-top:clamp(13px,1.5vw,24px)}
+.style .detail-mini span{line-height:1.55;margin-top:8px;max-width:36ch}
+body:not(.detail-view) main .style .stylebody{gap:clamp(10px,1vw,18px)}
+body:not(.detail-view) main .style .recognition{margin-top:clamp(28px,3vw,48px);padding-top:clamp(32px,3.8vw,64px);row-gap:18px}
+body:not(.detail-view) main .style .recognition .idea{line-height:1.32}
+.style .recognition li{margin-bottom:10px;line-height:1.62}
+.style .recognition li:before{top:.8em}
+.style .presence h3{margin-bottom:22px}
+.detail-view .detail-top{padding-block:clamp(38px,5vw,80px)}
+.detail-view .detail-top .style-intro{line-height:1.55;margin-top:26px}
+.detail-top .definition-features{margin:20px 0 24px}
+.detail-top .definition-features li{line-height:1.6;margin-block:8px}
+.detail-view .search-area{padding-bottom:26px}
+.detail-view .country-jumps{margin-top:20px}
+.stylehead,.recognition,.detail-top{isolation:isolate;position:relative}
+.trazo{position:absolute;pointer-events:none;z-index:-1;fill:none;stroke:var(--tone);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:hidden;opacity:0;transition:opacity 1.15s ease-out;mask-image:radial-gradient(ellipse 66% 64% at 56% 50%,#000 34%,transparent 94%)}
+.trazo path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.9s cubic-bezier(.27,.58,.27,1)}
+.trazo.visible{opacity:.14}
+.trazo.visible path{stroke-dashoffset:0}
+.stylehead>.trazo{width:clamp(255px,33vw,475px);height:auto;right:4%;top:55%;transform:translateY(-50%);max-height:calc(100% + 6vw);mask-image:linear-gradient(90deg,transparent 1%,#000 38%,#000 75%,transparent 99%),linear-gradient(transparent,#000 22%,#000 71%,transparent);mask-composite:intersect}
+.recognition>.trazo{width:320px;bottom:-45px;left:-230px;transform:rotate(-8deg)}
+.recognition>.trazo.visible{opacity:.08}
+.detail-top>.trazo{width:min(33%,370px);bottom:-22px;left:-9%}
+.detail-top>.trazo.visible{opacity:.065}
+@media(max-width:1250px){.recognition>.trazo{display:none}}
+@media(max-width:900px){
+.stylehead>.trazo{right:-4%;width:43%;top:55%}
+.stylehead>.trazo.visible{opacity:.095}
+.detail-top>.trazo{top:0;bottom:auto;left:8%;width:44%}
+}
+@media(max-width:720px){
+body:not(.detail-view) main .style .real figcaption{padding:15px 0 8px}
+body:not(.detail-view) main .style .recognition .idea{margin-bottom:18px}
+body:not(.detail-view) main .style .recognition .presence{margin-top:28px;padding-top:24px}
+.style .detail-mini span{line-height:1.45}
+.style .real figcaption .source{font-size:10px}
+.stylehead>.trazo{width:57%;right:-4%;top:57%;max-height:calc(100% + 48px)}
+.stylehead>.trazo.visible{opacity:.105}
+.detail-top>.trazo{left:auto;right:-4%;width:58%;top:20px}
+}
+@media(prefers-reduced-motion:reduce){.trazo,.trazo path{transition:none;stroke-dashoffset:0}}
+}
+@media print{.trazo{display:none}}
+
+@media screen and (max-width:720px){.stylehead>.trazo,.detail-top>.trazo{stroke-width:2.1}.stylehead>.trazo.visible{opacity:.13}}

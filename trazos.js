@@ -82,6 +82,28 @@
   postmodern:'M6 128H194M30 128V46H170V128M10 46L74 8V46M190 46L126 8V46M75 128V93A25 25 0 0 1 125 93V128',
   deconstruct:'M6 116L142 6L84 133ZM84 133L194 39L142 6M6 116L194 39M40 89L156 72L84 133'
  };
+ // Small compass and elevation studies above the map.
+ const crowns={
+  greek:'M4 108H196M8 96H192M22 96V42H48V96M35 42V96M87 96V42H113V96M100 42V96M152 96V42H178V96M165 42V96M4 30H196',
+  roman:arcades(4,86)+'M4 49H196M4 39H196M4 86H196',
+  byzantine:ring(53)+star(8,24)+ring(14),
+  andalusi:star(8,47)+star(8,20)+ring(35),
+  romanesque:arcades(5,69)+'M4 33H196M4 21H196M4 100H196',
+  gothic:'M6 128Q6 60 100 8Q194 60 194 128M27 128Q27 75 100 31Q173 75 173 128M100 31V128M27 128L100 69L173 128',
+  renaissance:'M12 130A88 88 0 0 1 188 130ZM100 42V130M38 68L100 130L162 68M0 32H200',
+  baroque:vine+'M2 111Q50 112 74 53M2 94Q35 99 58 67',
+  rococo:'M6 122Q77 120 86 55C98-21 180 31 130 61Q98 67 117 39M74 96Q96 32 191 101Q106 66 74 96',
+  neoclassic:fan(7)+'M7 47Q100-29 193 47M54 93Q100 56 146 93',
+  historic:rose(5),industrial:grid(4,1)+'M8 128L54 12L100 128L146 12L192 128',
+  nouveau:'M5 130C84 80 20 4 120 12C185 17 161 84 127 69Q103 51 129 38M12 139Q68 75 111 107Q170 153 197 61Q153 118 111 107',
+  deco:repeat(4,i=>'M'+(6+22*i)+' 125L100 '+(12+i*25)+'L'+(194-22*i)+' 125'),
+  modern:grid(4,2)+'M8 70H192',organic:repeat(3,i=>'M4 '+(60+i*20)+'Q54 '+(i*20)+' 100 '+(60+i*20)+'T196 '+(60+i*20)),
+  brutalist:'M8 12H192V46H8ZM26 46L57 125H82L60 46M174 46L143 125H118L140 46',
+  hightech:ring(57)+ring(36)+'M0 70H200M100 0V140M60 30L140 110M140 30L60 110',
+  postmodern:'M6 116V36H64V116M71 116V63A29 29 0 0 1 129 63V116M136 116L165 30L194 116M0 116H200',
+  deconstruct:'M4 114L115 12L195 87L37 40L80 134L153 19'
+ };
+ const guides=[];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const ns='http://www.w3.org/2000/svg';
  const records=new Map();
@@ -92,22 +114,29 @@
   const h=document.documentElement.clientHeight;
   const limit=Math.max(0,document.documentElement.scrollHeight-h);
   const changes=[];
+  // The drawing tip stays in the lower viewport as the article passes behind it.
+  for(const g of guides){
+   const b=g.el.getBoundingClientRect();
+   const progress=motion.matches||scrollY>=limit-1?1:clamp((h*.95-b.top)/Math.max(1,b.height));
+   if(progress!==g.progress){g.progress=progress;changes.push([g,progress])}
+  }
   for(const [svg,r] of records){
    if(!svg.isConnected){records.delete(svg);continue}
    const b=svg.getBoundingClientRect();
    if(!b.height)continue;
    // Relate the pen position to the viewport, including the final scrollable pixel.
    const center=b.top+b.height/2;
-   const start=h*.98;
+   const start=h*1.065;
    const end=Math.max(h*r.finish,center+scrollY-limit);
    let t=motion.matches||!limit||scrollY>=limit-1?1:clamp((start-center)/Math.max(1,start-end));
    if(t!==r.t)changes.push([r,t]);
   }
   for(const [r,t] of changes){
+   if(r.el){r.el.style.setProperty('--drawn',t);continue}
    r.t=t;
    const cursor=t*r.length;
    for(const p of r.strokes){
-    const value=1-clamp((cursor-p.start)/p.length);
+    const value=t===1?0:1-clamp((cursor-p.start)/p.length);
     if(p.value!==value){p.el.style.strokeDashoffset=value;p.value=value}
    }
   }
@@ -118,7 +147,7 @@
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('class','trazo visible '+where);svg.setAttribute('aria-hidden','true');
   svg.setAttribute('viewBox',box);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-  const r={finish:({crest:.42,edge:.51,frieze:.6})[where]||.31,strokes:[],length:0,t:-1};
+  const r={finish:({crown:.54,crest:.56,edge:.61,frieze:.68})[where]||.50,strokes:[],length:0,t:-1};
   // Separate every pen lift. SVG otherwise restarts the dash on each subpath.
   for(const d of drawing.split(/(?=M)/)){
    const el=document.createElementNS(ns,'path');el.setAttribute('d',d);el.setAttribute('pathLength','1');
@@ -136,10 +165,14 @@
   records.set(svg,r);schedule()
  }
  for(const a of document.querySelectorAll('article.style')){
+  const el=document.createElement('div');
+  el.className='section-guides';el.setAttribute('aria-hidden','true');
+  a.append(el);guides.push({el,progress:-1});
   draw(a.querySelector('.stylehead'),a.id,'head-ink');
   draw(a.querySelector('.real figcaption'),a.id,'caption-ink','0 0 360 152');
   draw(a.querySelector('.recognition'),a.id,'side-ink','0 0 200 140',studiesSide[a.id]);
   const map=a.querySelector('.presence');
+  draw(map,a.id,'crown','0 0 200 140',crowns[a.id]);
   studies[a.id]?.forEach((d,i)=>draw(map,a.id,['crest','edge','frieze'][i],'0 0 200 140',d));
  }
  const target=document.getElementById('style-detail');

@@ -103,51 +103,109 @@
   postmodern:'M6 116V36H64V116M71 116V63A29 29 0 0 1 129 63V116M136 116L165 30L194 116M0 116H200',
   deconstruct:'M4 114L115 12L195 87L37 40L80 134L153 19'
  };
- const guides=[];
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const ns='http://www.w3.org/2000/svg';
  const records=new Map();
  const clamp=x=>Math.min(1,Math.max(0,x));
- let frame=0;
- function update(){
+ const articles=[...document.querySelectorAll('article.style')];
+ let frame=0,dirty=true,spine,origin,extent,tip=0,previousTime=0,initial=true;
+ if(articles.length){
+  spine=document.createElement('div');
+  spine.className='atlas-spine';
+  spine.setAttribute('aria-hidden','true');
+  document.body.append(spine);
+ }
+ function layout(){
+  dirty=false;
+  if(!spine)return;
+  const first=articles[0].getBoundingClientRect();
+  const last=articles.at(-1).getBoundingClientRect();
+  origin=first.top+scrollY;
+  extent=last.bottom-first.top;
+  spine.style.top=origin+'px';
+  const x=spine.getBoundingClientRect().left+.75;
+  // Link each study to a distinct point on the continuous left-hand axis.
+  const entries=[];
+  for(const [svg,r] of records){
+   if(!svg.isConnected||!r.branch)continue;
+   const box=svg.getBoundingClientRect(),a=r.article.getBoundingClientRect();
+   const matrix=svg.getScreenCTM();
+   if(!matrix||!box.height)continue;
+   const point=r.strokes[0].el.getPointAtLength(0).matrixTransform(matrix);
+   const endX=Math.max(x+2,Math.min(box.right-3,point.x));
+   const endY=Math.max(box.top+4,Math.min(box.bottom-4,point.y));
+   const y=Math.max(a.top+12,box.top+box.height*.31);
+   entries.push({r,a,endX,endY,y});
+  }
+  entries.sort((a,b)=>a.y-b.y);
+  let prev=-Infinity;
+  for(const {r,a,endX,endY,y} of entries){
+   const start=Math.max(prev+42,y);
+   prev=start;
+   r.trigger=start+scrollY-origin;
+   const dx=endX-x,dy=endY-start;
+   const top=Math.min(start,endY)-14;
+   const path=r.branch;
+   const layer=path.ownerSVGElement;
+   layer.style.cssText='left:'+(x-a.left-2)+'px;top:'+(top-a.top)+'px;width:'+(dx+5)+'px;height:'+(Math.abs(dy)+28)+'px';
+   const rise=start-top;
+   path.setAttribute('d','M2 '+rise+' C2 '+(rise+Math.min(15,dx*.22))+' '+(dx*.24)+' '+(rise+dy)+' '+(dx+2)+' '+(rise+dy));
+   r.lead=.14+.11*clamp(dx/650);
+  }
+ }
+ function paint(r,t){
+  if(t===r.t)return;
+  r.t=t;
+  if(r.branch)r.branch.style.strokeDashoffset=1-clamp(t/r.lead);
+  const cursor=clamp((t-r.lead)/(1-r.lead))*r.length;
+  for(const p of r.strokes){
+   const value=t===1?0:1-clamp((cursor-p.start)/p.length);
+   if(p.value!==value){p.el.style.strokeDashoffset=value;p.value=value}
+  }
+ }
+ function update(now){
   frame=0;
+  if(dirty)layout();
   const h=document.documentElement.clientHeight;
-  const limit=Math.max(0,document.documentElement.scrollHeight-h);
-  const changes=[];
-  // The drawing tip stays in the lower viewport as the article passes behind it.
-  for(const g of guides){
-   const b=g.el.getBoundingClientRect();
-   const progress=motion.matches||scrollY>=limit-1?1:clamp((h*.95-b.top)/Math.max(1,b.height));
-   if(progress!==g.progress){g.progress=progress;changes.push([g,progress])}
+  const dt=Math.min(65,Math.max(0,now-previousTime));
+  previousTime=now;
+  let active=false;
+  if(spine){
+   const goal=motion.matches?extent:Math.max(0,Math.min(extent,scrollY+h*.78-origin));
+   if(initial||motion.matches||Math.abs(goal-tip)>h*1.35)tip=goal;
+   else tip+=(goal-tip)*(1-Math.exp(-dt/66));
+   if(Math.abs(tip-goal)<.4)tip=goal;
+   else active=true;
+   spine.style.height=tip+'px';
+   spine.classList.toggle('drawing',tip>0&&tip<extent);
   }
   for(const [svg,r] of records){
    if(!svg.isConnected){records.delete(svg);continue}
-   const b=svg.getBoundingClientRect();
-   if(!b.height)continue;
-   // Relate the pen position to the viewport, including the final scrollable pixel.
-   const center=b.top+b.height/2;
-   const start=h*1.065;
-   const end=Math.max(h*r.finish,center+scrollY-limit);
-   let t=motion.matches||!limit||scrollY>=limit-1?1:clamp((start-center)/Math.max(1,start-end));
-   if(t!==r.t)changes.push([r,t]);
+   if(motion.matches){paint(r,1);r.since=null;continue}
+   const diff=spine?(tip||Math.min(0,scrollY+h*.78-origin))-r.trigger:
+    (scrollY+h>=document.documentElement.scrollHeight-1?h:h*.78)-svg.getBoundingClientRect().top;
+   if(!Number.isFinite(diff))continue;
+   // Re-arm below the frame, never while the reader pauses at a junction.
+   if(diff<-.24*h){r.since=null;paint(r,0);continue}
+   if(diff>h*.88){r.since=null;paint(r,1);continue}
+   if(r.t===1)continue;
+   if(diff>=0&&r.since==null)r.since=now;
+   if(r.since==null)continue;
+   const t=clamp((now-r.since)/r.duration);
+   paint(r,t*(1.32-.32*t));
+   if(t<1)active=true;
   }
-  for(const [r,t] of changes){
-   if(r.el){r.el.style.setProperty('--drawn',t);continue}
-   r.t=t;
-   const cursor=t*r.length;
-   for(const p of r.strokes){
-    const value=t===1?0:1-clamp((cursor-p.start)/p.length);
-    if(p.value!==value){p.el.style.strokeDashoffset=value;p.value=value}
-   }
-  }
+  initial=false;
+  if(active)schedule()
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ function invalidate(){dirty=true;schedule()}
  function draw(host,id,where,box='0 0 360 280',drawing=motifs[id]){
   if(!host||!motifs[id]||host.querySelector(':scope > .'+where))return;
   const svg=document.createElementNS(ns,'svg');
   svg.setAttribute('class','trazo visible '+where);svg.setAttribute('aria-hidden','true');
   svg.setAttribute('viewBox',box);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-  const r={finish:({crown:.54,crest:.56,edge:.61,frieze:.68})[where]||.50,strokes:[],length:0,t:-1};
+  const r={article:host.closest('article.style'),lead:0,strokes:[],length:0,t:0,since:null};
   // Separate every pen lift. SVG otherwise restarts the dash on each subpath.
   for(const d of drawing.split(/(?=M)/)){
    const el=document.createElementNS(ns,'path');el.setAttribute('d',d);el.setAttribute('pathLength','1');
@@ -162,12 +220,29 @@
    r.length-=overlap;
    r.strokes.push({el,start:r.length,length,value:1});r.length+=length
   }
-  records.set(svg,r);schedule()
+  r.duration=where==='row-ink'?1150:Math.min(1860,1280+r.length*.18);
+  if(r.article){
+   const layer=document.createElementNS(ns,'svg');
+   layer.setAttribute('aria-hidden','true');
+   layer.setAttribute('class','ink-link');
+   const path=document.createElementNS(ns,'path');
+   path.setAttribute('pathLength','1');
+   path.style.strokeDashoffset=1;
+   layer.append(path);r.article.append(layer);
+   r.branch=path;
+   // Keep the fine ends at the original strength, darken the originating strokes.
+   const opacity=parseFloat(getComputedStyle(svg).opacity);
+   svg.style.opacity=Math.min(.36,opacity*2.15);
+   const minX=svg.viewBox.baseVal.x,w=svg.viewBox.baseVal.width;
+   for(const p of r.strokes){
+    const bounds=p.el.getBBox();
+    const relative=clamp((bounds.x+bounds.width*.3-minX)/w);
+    p.el.style.strokeOpacity=.465+.535*(1-relative)*(1-p.start/r.length);
+   }
+  }
+  records.set(svg,r);invalidate()
  }
- for(const a of document.querySelectorAll('article.style')){
-  const el=document.createElement('div');
-  el.className='section-guides';el.setAttribute('aria-hidden','true');
-  a.append(el);guides.push({el,progress:-1});
+ for(const a of articles){
   draw(a.querySelector('.stylehead'),a.id,'head-ink');
   draw(a.querySelector('.real figcaption'),a.id,'caption-ink','0 0 360 152');
   draw(a.querySelector('.recognition'),a.id,'side-ink','0 0 200 140',studiesSide[a.id]);
@@ -200,8 +275,8 @@
   if(!mount()){const observer=new MutationObserver(()=>{if(mount())observer.disconnect()});observer.observe(target,{childList:true})}
  }
  addEventListener('scroll',schedule,{passive:true});
- addEventListener('resize',schedule);addEventListener('pageshow',schedule);
+ addEventListener('resize',invalidate);addEventListener('pageshow',invalidate);
  motion.addEventListener('change',schedule);
- if('ResizeObserver' in window)new ResizeObserver(schedule).observe(document.body);
- document.fonts.ready.then(schedule);
+ if('ResizeObserver' in window)new ResizeObserver(invalidate).observe(document.body);
+ document.fonts.ready.then(invalidate);
 })();

@@ -7,7 +7,7 @@
   const esc=(str)=>String(str).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
   const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const levels=["Sin ejemplos seleccionados","Presencia documentada","Presencia muy destacada"];
-  const legend='<div class="map-legend" aria-label="Leyenda del mapa"><span class="none"><i></i>Sin ejemplo</span><span class="some"><i></i>Algo</span><span class="strong"><i></i>Muy patente</span></div>';
+  const legend='<div class="map-legend" aria-label="Leyenda del mapa"><span class="none"><i></i>Sin ejemplos</span><span class="some"><i></i>Documentada</span><span class="strong"><i></i>Destacada</span></div>';
   function mapMarkup(style,interactive){
     const parts=Object.entries(geo.countries).sort((a,b)=>Number(b[1].context)-Number(a[1].context));
     let out='<svg class="atlas-map" viewBox="'+geo.viewbox+'" xmlns="http://www.w3.org/2000/svg" aria-label="Presencia del estilo '+esc(style.name)+' en Europa" role="group">';

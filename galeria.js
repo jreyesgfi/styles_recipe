@@ -8,7 +8,7 @@
   const esc=(str)=>String(str).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
   const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const levels=["Sin ejemplos seleccionados","Presencia documentada","Presencia muy destacada"];
-  const legend='<div class="map-legend" aria-label="Leyenda del mapa"><span class="none"><i></i>Sin ejemplo</span><span class="some"><i></i>Algo</span><span class="strong"><i></i>Muy patente</span></div>';
+  const legend='<div class="map-legend" aria-label="Leyenda del mapa"><span class="none"><i></i>Sin ejemplos</span><span class="some"><i></i>Documentada</span><span class="strong"><i></i>Destacada</span></div>';
   function mapMarkup(style,interactive){
     const parts=Object.entries(geo.countries).sort((a,b)=>Number(b[1].context)-Number(a[1].context));
     let out='<svg class="atlas-map" viewBox="'+geo.viewbox+'" xmlns="http://www.w3.org/2000/svg" aria-label="Presencia del estilo '+esc(style.name)+' en Europa" role="group">';
@@ -32,7 +32,7 @@
       }
     }
     out+=dots+'</svg>'+legend;
-    if(interactive)out+='<p class="map-hover-label" aria-live="polite">Pulsa un país para ver sus ejemplos.</p><p class="map-note">Colores cualitativos de la selección: sin ejemplo seleccionado, presencia documentada y presencia muy destacada. No representan porcentajes ni un inventario exhaustivo.</p>';
+    if(interactive)out+='<p class="map-hover-label" aria-live="polite">Pulsa un país para ver sus ejemplos.</p><p class="map-note">El color indica la presencia del estilo en la selección, sin expresar porcentajes.</p>';
     return out;
   }
   for(const host of document.querySelectorAll('.map-host[data-mode="mini"]')){
@@ -56,7 +56,7 @@
   const total=ordered.reduce((n,[,r])=>n+r.examples.length,0);
   detail.innerHTML='<div class="detail-top"><div><div class="style-date">'+esc(style.dates)+'</div><h1>'+esc(style.name)+'</h1><p class="keywords">'+esc(style.keywords)+'</p><p class="style-intro">'+esc(style.definition||style.idea)+'</p>'+(style.features?.length?'<ul class="definition-features">'+style.features.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>':'')+'<p class="map-instruction">'+total+' obras · '+ordered.length+' países y territorios</p></div><div class="map-host map-large" id="detail-map">'+mapMarkup(style,true)+'</div></div>'+
   '<section class="search-area" aria-labelledby="sample-title"><h2 id="sample-title">Galería de obras</h2><div class="search-row"><input type="search" id="example-search" aria-label="Buscar edificio, ciudad o país" placeholder="Busca un edificio, una ciudad o un país…" autocomplete="off"><button type="button" id="clear-search">Limpiar</button></div><p class="search-feedback" id="search-feedback" role="status"></p><nav class="country-jumps" id="country-jumps" aria-label="Países con ejemplos"></nav></section>'+
-  '<div class="gallery-grid" id="country-results" aria-label="Galería fotográfica"></div><p class="detail-footnote">Fotografías de las obras enlazadas; toca una tarjeta para ampliar y consultar su procedencia y licencia. Las fotografías se muestran recortadas en la galería. Selección didáctica no exhaustiva. Las fronteras del mapa son las actuales y se usan únicamente para localizar las obras; los estilos históricos pueden atravesarlas y algunos edificios tienen fases o lenguajes mixtos. Se priorizan las obras reconocibles; en España se amplía la muestra. Cartografía: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (dominio público). Consulta contextual: <a href="https://whc.unesco.org/en/list/" target="_blank" rel="noopener">UNESCO</a>, <a href="https://www.riba.org/explore/riba-collections/architectural-styles/" target="_blank" rel="noopener">RIBA</a> y <a href="https://smarthistory.org/" target="_blank" rel="noopener">Smarthistory</a>. <a href="index.html#'+style.id+'">Volver a la ficha visual.</a></p>';
+  '<div class="gallery-grid" id="country-results" aria-label="Galería fotográfica"></div><p class="detail-footnote">Pulsa una fotografía para verla completa y consultar sus créditos. Los encuadres de la galería se adaptan a la pantalla. Selección didáctica no exhaustiva. Las fronteras del mapa son las actuales y se usan únicamente para localizar las obras; los estilos históricos pueden atravesarlas y algunos edificios tienen fases o lenguajes mixtos. Se priorizan las obras reconocibles; en España se amplía la muestra. Cartografía: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (dominio público). Consulta contextual: <a href="https://whc.unesco.org/en/list/" target="_blank" rel="noopener">UNESCO</a>, <a href="https://www.riba.org/explore/riba-collections/architectural-styles/" target="_blank" rel="noopener">RIBA</a> y <a href="https://smarthistory.org/" target="_blank" rel="noopener">Smarthistory</a>. <a href="index.html#'+style.id+'">Volver a la ficha visual.</a></p>';
   const input=document.getElementById("example-search"),clear=document.getElementById("clear-search"),results=document.getElementById("country-results"),feedback=document.getElementById("search-feedback"),jumps=document.getElementById("country-jumps"),map=document.getElementById("detail-map");
   let activeCountry=null,temporary=null;
   let visibleWorks=[],currentWork=-1,lastTrigger=null;
@@ -150,10 +150,11 @@
     return items.map((e,i)=>{
       const key=style.id+'-'+code+'-'+record.examples.indexOf(e);
       const photo=photos[key];
+      const focus=({"deco-US-0":23,"nouveau-ES-0":28,"nouveau-ES-1":31,"baroque-IT-0":30,"postmodern-US-0":30,"industrial-FR-0":29,"gothic-FR-0":32,"organic-US-0":51})[key]||42;
       const index=visibleWorks.push({e,code,photo,key})-1;
       const countryTag=i===0?' data-country-name="'+esc(country)+'" data-country-level="'+record.level+'" data-country-count="'+items.length+'"':'';
       const target=i===0?' id="pais-'+code+'"':'';
-      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+(i===0&&code===activeCountry?' is-country-selected':'')+'"'+target+countryTag+' data-ratio="'+ratioOf(photo)+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
+      return '<button type="button" class="gallery-work'+(!photo?.src?' no-photo':'')+(i===0&&code===activeCountry?' is-country-selected':'')+'"'+target+countryTag+' data-focus style="--y:'+focus+'%" data-ratio="'+ratioOf(photo)+'" data-work="'+index+'" aria-label="Ampliar '+esc(e.name)+' — '+esc(e.city)+', '+esc(country)+'">'+(photo?.src?'<img src="'+esc(photo.src)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':placeholder({e,code}))+'<div class="work-caption"><b>'+esc(e.name)+'</b><span>'+esc(e.city)+' · '+esc(country)+'</span></div><span class="work-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></span></button>';
     }).join('');
   }
   results.addEventListener('click',event=>{const btn=event.target.closest('[data-work]');if(btn)openWork(Number(btn.dataset.work),btn)});

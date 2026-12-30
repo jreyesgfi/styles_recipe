@@ -107,3 +107,12 @@ body:not(.detail-view) main .style .recognition .presence{padding-top:60px}
 }
 }
 @media print{.atlas-spine,.ink-link{display:none}}
+
+@media screen{
+.style .real figcaption>.caption-ink{stroke-width:1.05;mask-image:linear-gradient(transparent,#000 17%,#000 85%,transparent)}
+.style .presence>.crest[data-fork]{mask-image:linear-gradient(transparent,#000 14%,#000 88%,transparent)}
+}
+@media screen{
+.presence>.crest.visible{max-height:122px}
+@media(max-width:720px){.presence>.crest.visible{max-height:104px}}
+}

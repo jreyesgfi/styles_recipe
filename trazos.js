@@ -21,24 +21,85 @@
  postmodern:'M8 123L113 36V72H219V36L324 123H8 M8 138H324 M47 138V286 M78 138V286 M254 138V286 M285 138V286 M136 286V204A30 30 0 0 1 196 204V286',
  deconstruct:'M4 197L107 38L264 11L349 205L156 275Z M107 38L156 275L264 11 M4 197L208 159L349 205 M107 38L208 159'
  };
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const io=!reduced&&'IntersectionObserver' in window?new IntersectionObserver(entries=>{
-   for(const e of entries)if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}
- },{rootMargin:'0px 0px -6% 0px'}):null;
- function draw(el,id){
-  if(!el||!motifs[id])return;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('class','trazo');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 360 280');
-  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',motifs[id]);path.setAttribute('pathLength','1');
-  svg.append(path);el.prepend(svg);
-  if(io)io.observe(svg);else svg.classList.add('visible');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const ns='http://www.w3.org/2000/svg';
+ const records=new Map();
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ let frame=0;
+ function update(){
+  frame=0;
+  const h=document.documentElement.clientHeight;
+  const limit=Math.max(0,document.documentElement.scrollHeight-h);
+  const changes=[];
+  for(const [svg,r] of records){
+   if(!svg.isConnected){records.delete(svg);continue}
+   const b=svg.getBoundingClientRect();
+   if(!b.height)continue;
+   // Relate the pen position to the viewport, including the final scrollable pixel.
+   const center=b.top+b.height/2;
+   const start=h*.98;
+   const end=Math.max(h*.31,center+scrollY-limit);
+   let t=motion.matches||!limit||scrollY>=limit-1?1:clamp((start-center)/Math.max(1,start-end));
+   if(t!==r.t)changes.push([r,t]);
+  }
+  for(const [r,t] of changes){
+   r.t=t;
+   const cursor=t*r.length;
+   for(const p of r.strokes){
+    const value=1-clamp((cursor-p.start)/p.length);
+    if(p.value!==value){p.el.style.strokeDashoffset=value;p.value=value}
+   }
+  }
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+ function draw(host,id,where,box='0 0 360 280'){
+  if(!host||!motifs[id]||host.querySelector(':scope > .trazo'))return;
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('class','trazo visible '+where);svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox',box);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const r={strokes:[],length:0,t:-1};
+  // Separate every pen lift. SVG otherwise restarts the dash on each subpath.
+  for(const d of motifs[id].split(/(?=M)/)){
+   const el=document.createElementNS(ns,'path');el.setAttribute('d',d);el.setAttribute('pathLength','1');
+   el.style.strokeDashoffset=1;svg.append(el);
+  }
+  host.append(svg);
+  for(const el of svg.children){
+   const length=Math.max(1,el.getTotalLength());
+   r.strokes.push({el,start:r.length,length,value:1});r.length+=length
+  }
+  records.set(svg,r);schedule()
  }
  for(const a of document.querySelectorAll('article.style')){
-  draw(a.querySelector('.stylehead'),a.id);draw(a.querySelector('.recognition'),a.id);
+  draw(a.querySelector('.stylehead'),a.id,'head-ink');
+  draw(a.querySelector('.real figcaption'),a.id,'caption-ink','0 0 360 152');
+  draw(a.querySelector('.recognition'),a.id,'side-ink');
  }
- const target=document.querySelector('#style-detail');
+ const target=document.getElementById('style-detail');
  if(target){
-  const init=()=>{const el=target.querySelector('.detail-top');if(el)draw(el,new URLSearchParams(location.search).get('estilo'));return !!el};
-  if(!init()){const obs=new MutationObserver(()=>{if(init())obs.disconnect()});obs.observe(target,{childList:true})}
+  const id=new URLSearchParams(location.search).get('estilo');
+  function mount(){
+   const grid=target.querySelector('.gallery-grid');
+   if(!grid)return false;
+   draw(target.querySelector('.detail-top'),id,'head-ink');
+   draw(target.querySelector('.detail-footnote'),id,'foot-ink');
+   function rows(){
+    grid.querySelectorAll('.gallery-row').forEach((row,i)=>{
+     if(i%2===0&&i!==0)return;
+     const bands=[...row.querySelectorAll('.country-band')];
+     const band=bands.find(b=>!b.querySelector('.country-label'))||bands.at(-1);
+     if(band)draw(band,id,'row-ink',i%4===1?'0 36 360 158':'0 0 360 158');
+    });
+    schedule()
+   }
+   new MutationObserver(rows).observe(grid,{childList:true});
+   rows();return true
+  }
+  if(!mount()){const observer=new MutationObserver(()=>{if(mount())observer.disconnect()});observer.observe(target,{childList:true})}
  }
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule);addEventListener('pageshow',schedule);
+ motion.addEventListener('change',schedule);
+ if('ResizeObserver' in window)new ResizeObserver(schedule).observe(document.body);
+ document.fonts.ready.then(schedule);
 })();

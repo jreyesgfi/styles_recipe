@@ -52,3 +52,27 @@ body:not(.detail-view) main .style .recognition .presence{margin-top:28px;paddin
 @media print{.trazo{display:none}}
 
 @media screen and (max-width:720px){.stylehead>.trazo,.detail-top>.trazo{stroke-width:2.1}.stylehead>.trazo.visible{opacity:.13}}
+/* Each path is positioned by scroll distance alone. */
+@media screen{
+.trazo,.trazo path{transition:none}
+.real figcaption,.detail-footnote,.country-band{position:relative;isolation:isolate}
+.real figcaption>.caption-ink{width:clamp(170px,24vw,310px);height:100%;right:16%;top:0;mask-image:radial-gradient(ellipse 52% 64%,#000 38%,transparent 98%)}
+.real figcaption>.caption-ink.visible{opacity:.08}
+.recognition>.side-ink{display:block;width:clamp(220px,25vw,325px);left:max(-18vw,-230px);bottom:-40px}
+.recognition>.side-ink.visible{opacity:.08}
+.detail-view .foot-ink,.country-band>.row-ink{stroke:#815138}
+.detail-footnote>.foot-ink{width:min(35%,270px);right:0;top:0;height:100%}
+.detail-footnote>.foot-ink.visible{opacity:.065}
+.country-band>.row-ink{height:100%;top:0;right:4%;width:min(72%,180px);stroke-width:2.6}
+.country-band>.row-ink.visible{opacity:.09}
+@media(max-width:1250px){
+.recognition>.side-ink{left:-5%;bottom:-32px;width:23%}
+}
+@media(max-width:720px){
+.real figcaption>.caption-ink{right:-4%;width:48%;stroke-width:2}
+.recognition>.side-ink{left:auto;right:-4%;width:48%;top:4%;bottom:auto;stroke-width:2.1;transform:none}
+.recognition>.side-ink.visible{opacity:.08}
+.country-band>.row-ink{right:0;width:63%;stroke-width:3}
+.detail-footnote>.foot-ink{width:46%;stroke-width:2.1}
+}
+}
